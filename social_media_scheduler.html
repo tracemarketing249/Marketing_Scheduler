@@ -1,0 +1,787 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', var(--font-sans), sans-serif; }
+
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Playfair+Display:wght@600&display=swap');
+
+  :root {
+    --green-50: #EAF3DE; --green-200: #97C459; --green-600: #3B6D11; --green-800: #27500A;
+    --amber-50: #FAEEDA; --amber-200: #EF9F27; --amber-600: #854F0B; --amber-800: #633806;
+    --teal-50: #E1F5EE; --teal-200: #5DCAA5; --teal-600: #0F6E56; --teal-800: #085041;
+    --blue-50: #E6F1FB; --blue-200: #85B7EB; --blue-600: #185FA5; --blue-800: #0C447C;
+    --coral-50: #FAECE7; --coral-200: #F0997B; --coral-600: #993C1D; --coral-800: #712B13;
+    --purple-50: #EEEDFE; --purple-200: #AFA9EC; --purple-600: #534AB7; --purple-800: #3C3489;
+    --gray-50: #F1EFE8; --gray-200: #B4B2A9; --gray-600: #5F5E5A; --gray-800: #444441;
+  }
+
+  .app { display: flex; height: 100vh; min-height: 600px; background: var(--color-background-tertiary); overflow: hidden; }
+
+  .sidebar {
+    width: 220px; flex-shrink: 0;
+    background: var(--color-background-primary);
+    border-right: 0.5px solid var(--color-border-tertiary);
+    display: flex; flex-direction: column;
+    padding: 0;
+  }
+  .sidebar-logo {
+    padding: 16px 16px 12px;
+    font-family: 'Playfair Display', serif;
+    font-size: 18px; font-weight: 600;
+    color: var(--green-600);
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+    letter-spacing: -0.3px;
+  }
+  .sidebar-logo span { color: var(--amber-200); }
+
+  .sidebar-section { padding: 12px 8px 4px; font-size: 10px; font-weight: 500; color: var(--color-text-secondary); letter-spacing: 0.8px; text-transform: uppercase; }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 12px; margin: 1px 4px;
+    border-radius: var(--border-radius-md);
+    font-size: 13px; color: var(--color-text-secondary);
+    cursor: pointer; transition: all 0.15s;
+  }
+  .nav-item:hover { background: var(--color-background-secondary); color: var(--color-text-primary); }
+  .nav-item.active { background: var(--green-50); color: var(--green-800); font-weight: 500; }
+  .nav-item .icon { font-size: 14px; width: 18px; text-align: center; }
+
+  .platform-pill {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 10px; margin: 2px 4px;
+    border-radius: var(--border-radius-md); font-size: 12px; cursor: pointer;
+    transition: background 0.15s;
+  }
+  .platform-pill:hover { background: var(--color-background-secondary); }
+  .platform-pill .pleft { display: flex; align-items: center; gap: 8px; }
+  .platform-pill .pdot { width: 8px; height: 8px; border-radius: 50%; }
+  .platform-pill .pcount { font-size: 11px; color: var(--color-text-secondary); background: var(--color-background-secondary); padding: 1px 7px; border-radius: 10px; }
+
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+  .topbar {
+    height: 52px; flex-shrink: 0;
+    background: var(--color-background-primary);
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 20px;
+  }
+  .topbar-title { font-size: 15px; font-weight: 500; color: var(--color-text-primary); }
+  .topbar-actions { display: flex; gap: 8px; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px; border-radius: var(--border-radius-md);
+    font-size: 13px; cursor: pointer; border: 0.5px solid var(--color-border-secondary);
+    background: var(--color-background-primary); color: var(--color-text-primary);
+    transition: all 0.15s; font-family: inherit;
+  }
+  .btn:hover { background: var(--color-background-secondary); }
+  .btn.primary { background: var(--green-600); color: white; border-color: var(--green-600); font-weight: 500; }
+  .btn.primary:hover { background: var(--green-800); }
+
+  .content { flex: 1; overflow-y: auto; padding: 20px; display: flex; gap: 16px; }
+
+  .composer-panel {
+    width: 340px; flex-shrink: 0;
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 16px; display: flex; flex-direction: column; gap: 14px;
+    height: fit-content;
+  }
+
+  .composer-title { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); }
+
+  .platform-selector { display: flex; flex-wrap: wrap; gap: 6px; }
+  .plat-btn {
+    display: flex; align-items: center; gap: 5px;
+    padding: 5px 10px; border-radius: 20px; font-size: 12px;
+    cursor: pointer; border: 0.5px solid var(--color-border-tertiary);
+    background: var(--color-background-primary); color: var(--color-text-secondary);
+    transition: all 0.15s; font-family: inherit;
+  }
+  .plat-btn.sel { font-weight: 500; }
+  .plat-btn.ig.sel { background: var(--coral-50); color: var(--coral-600); border-color: var(--coral-200); }
+  .plat-btn.li.sel { background: var(--blue-50); color: var(--blue-600); border-color: var(--blue-200); }
+  .plat-btn.fb.sel { background: var(--purple-50); color: var(--purple-600); border-color: var(--purple-200); }
+  .plat-btn.tw.sel { background: var(--teal-50); color: var(--teal-600); border-color: var(--teal-200); }
+  .plat-btn.yt.sel { background: var(--coral-50); color: var(--coral-800); border-color: var(--coral-200); }
+
+  textarea.post-body {
+    width: 100%; min-height: 110px; resize: vertical;
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: var(--border-radius-md); padding: 10px;
+    font-size: 13px; font-family: inherit;
+    color: var(--color-text-primary); background: var(--color-background-secondary);
+    line-height: 1.6;
+  }
+  textarea.post-body:focus { outline: none; border-color: var(--green-200); }
+
+  .char-count { font-size: 11px; color: var(--color-text-secondary); text-align: right; }
+
+  .field-row { display: flex; gap: 8px; }
+  .field-group { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .field-label { font-size: 11px; color: var(--color-text-secondary); }
+  input[type=date], input[type=time], select.sel {
+    width: 100%; padding: 7px 9px; border-radius: var(--border-radius-md);
+    border: 0.5px solid var(--color-border-secondary); font-size: 12px;
+    background: var(--color-background-secondary); color: var(--color-text-primary);
+    font-family: inherit;
+  }
+  input[type=date]:focus, input[type=time]:focus, select.sel:focus { outline: none; border-color: var(--green-200); }
+
+  .tags-row { display: flex; flex-wrap: wrap; gap: 5px; }
+  .tag { padding: 3px 9px; border-radius: 12px; font-size: 11px; background: var(--green-50); color: var(--green-800); cursor: pointer; border: 0.5px solid var(--green-200); }
+  .tag.add { background: transparent; border: 0.5px dashed var(--color-border-secondary); color: var(--color-text-secondary); }
+
+  .compose-actions { display: flex; gap: 8px; }
+
+  .calendar-area { flex: 1; display: flex; flex-direction: column; gap: 14px; }
+
+  .stats-row { display: flex; gap: 10px; }
+  .stat-card {
+    flex: 1; background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-md); padding: 12px 14px;
+  }
+  .stat-label { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 4px; }
+  .stat-val { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+  .stat-sub { font-size: 11px; color: var(--color-text-secondary); }
+  .stat-up { color: var(--green-600); }
+
+  .cal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 12px 16px;
+  }
+  .cal-nav { display: flex; align-items: center; gap: 12px; }
+  .cal-nav-btn { padding: 5px 10px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-tertiary); background: transparent; cursor: pointer; font-size: 14px; color: var(--color-text-secondary); }
+  .cal-nav-btn:hover { background: var(--color-background-secondary); }
+  .cal-month { font-size: 15px; font-weight: 500; }
+  .view-tabs { display: flex; gap: 4px; }
+  .view-tab { padding: 5px 12px; border-radius: var(--border-radius-md); font-size: 12px; cursor: pointer; border: 0.5px solid transparent; color: var(--color-text-secondary); background: transparent; font-family: inherit; }
+  .view-tab.active { border-color: var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-primary); }
+
+  .calendar-grid {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    overflow: hidden; flex: 1;
+  }
+  .cal-days-header { display: grid; grid-template-columns: repeat(7,1fr); border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .cal-day-label { padding: 8px; text-align: center; font-size: 11px; font-weight: 500; color: var(--color-text-secondary); }
+
+  .cal-body { display: grid; grid-template-columns: repeat(7,1fr); grid-template-rows: repeat(5,1fr); min-height: 300px; }
+  .cal-cell {
+    border-right: 0.5px solid var(--color-border-tertiary);
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+    padding: 6px 6px 4px;
+    min-height: 75px;
+    cursor: pointer; transition: background 0.1s;
+    position: relative;
+  }
+  .cal-cell:nth-child(7n) { border-right: none; }
+  .cal-cell:hover { background: var(--color-background-secondary); }
+  .cal-cell.today { background: var(--green-50); }
+  .cal-cell.other-month .cal-date { color: var(--color-text-secondary); opacity: 0.4; }
+  .cal-date { font-size: 12px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; }
+  .cal-cell.today .cal-date { background: var(--green-600); color: white; border-radius: 50%; }
+
+  .post-chip {
+    display: flex; align-items: center; gap: 4px;
+    padding: 2px 6px; border-radius: 4px;
+    font-size: 10px; margin-bottom: 2px; cursor: pointer;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  .post-chip .chip-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+  .queue-panel {
+    width: 260px; flex-shrink: 0;
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    display: flex; flex-direction: column;
+    height: fit-content; max-height: 680px;
+    overflow: hidden;
+  }
+  .queue-header { padding: 14px 16px 10px; border-bottom: 0.5px solid var(--color-border-tertiary); font-size: 13px; font-weight: 500; }
+  .queue-list { overflow-y: auto; flex: 1; }
+  .queue-item {
+    padding: 10px 14px; border-bottom: 0.5px solid var(--color-border-tertiary);
+    cursor: pointer; transition: background 0.1s;
+  }
+  .queue-item:hover { background: var(--color-background-secondary); }
+  .qi-meta { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .qi-platform { font-size: 10px; font-weight: 500; padding: 2px 7px; border-radius: 10px; }
+  .qi-time { font-size: 11px; color: var(--color-text-secondary); margin-left: auto; }
+  .qi-text { font-size: 12px; color: var(--color-text-primary); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .qi-status { font-size: 10px; color: var(--color-text-secondary); margin-top: 4px; }
+  .qi-status.scheduled { color: var(--amber-600); }
+  .qi-status.published { color: var(--green-600); }
+  .qi-status.draft { color: var(--gray-600); }
+
+  .modal-bg { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.35); display: flex; align-items: center; justify-content: center; z-index: 100; }
+  .modal {
+    background: var(--color-background-primary);
+    border-radius: var(--border-radius-lg);
+    border: 0.5px solid var(--color-border-tertiary);
+    padding: 20px; width: 400px; max-width: 90%;
+  }
+  .modal-title { font-size: 15px; font-weight: 500; margin-bottom: 14px; }
+  .modal-body { font-size: 13px; color: var(--color-text-secondary); line-height: 1.6; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+  .toast {
+    position: absolute; bottom: 20px; right: 20px;
+    background: var(--green-800); color: white;
+    padding: 10px 16px; border-radius: var(--border-radius-md);
+    font-size: 13px; z-index: 200;
+    animation: slideup 0.25s ease;
+  }
+  @keyframes slideup { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  .empty-cal { font-size: 11px; color: var(--color-text-secondary); opacity: 0.6; }
+
+  .filter-bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .filter-chip { padding: 4px 10px; border-radius: 12px; font-size: 11px; cursor: pointer; border: 0.5px solid var(--color-border-tertiary); background: transparent; color: var(--color-text-secondary); font-family: inherit; transition: all 0.1s; }
+  .filter-chip.active { background: var(--green-50); color: var(--green-800); border-color: var(--green-200); }
+</style>
+
+<div class="app" id="app" style="position:relative;">
+
+  <div class="sidebar">
+    <div class="sidebar-logo">Post<span>Flow</span></div>
+
+    <div style="padding: 8px 4px; flex: 1;">
+      <div class="sidebar-section">Workspace</div>
+      <div class="nav-item active" onclick="setView('calendar')"><span class="icon">📅</span> Content Calendar</div>
+      <div class="nav-item" onclick="setView('analytics')"><span class="icon">📊</span> Analytics</div>
+      <div class="nav-item" onclick="setView('queue')"><span class="icon">🗂</span> Post Queue</div>
+      <div class="nav-item" onclick="setView('drafts')"><span class="icon">✏️</span> Drafts</div>
+      <div class="nav-item" onclick="setView('assets')"><span class="icon">🖼</span> Media Library</div>
+
+      <div class="sidebar-section" style="margin-top: 10px;">Platforms</div>
+      <div id="platform-list"></div>
+
+      <div class="sidebar-section" style="margin-top: 10px;">Custom Calendars</div>
+      <div class="nav-item" onclick="addCalendar()"><span class="icon">＋</span> Add calendar</div>
+      <div id="custom-cals"></div>
+    </div>
+
+    <div style="padding: 10px 8px; border-top: 0.5px solid var(--color-border-tertiary);">
+      <div class="nav-item" onclick="showSettings()"><span class="icon">⚙️</span> Settings</div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="view-title">Content Calendar</div>
+      <div class="topbar-actions">
+        <div class="filter-bar" id="filter-bar"></div>
+        <button class="btn primary" onclick="openComposer()">+ New Post</button>
+      </div>
+    </div>
+
+    <div class="content" id="main-content">
+    </div>
+  </div>
+
+  <div id="modal-container"></div>
+  <div id="toast-container"></div>
+</div>
+
+<script>
+const PLATFORMS = [
+  { id:'ig', name:'Instagram', color:'#E1306C', bg:'#FAECE7', text:'#712B13', dot:'#E1306C' },
+  { id:'li', name:'LinkedIn',  color:'#0077B5', bg:'#E6F1FB', text:'#0C447C', dot:'#0077B5' },
+  { id:'fb', name:'Facebook',  color:'#1877F2', bg:'#EEEDFE', text:'#3C3489', dot:'#3C3489' },
+  { id:'tw', name:'X (Twitter)', color:'#1DA1F2', bg:'#E1F5EE', text:'#085041', dot:'#1DA1F2' },
+  { id:'yt', name:'YouTube',   color:'#FF0000', bg:'#FAECE7', text:'#712B13', dot:'#FF0000' },
+];
+
+let posts = [
+  { id:1, platform:'ig', text:'🌾 From field to fork — traceability isn\'t just compliance, it\'s your brand story. #AgTech #TraceAgTech', date:'2026-05-02', time:'09:00', tags:['agriculture','brand'], calendar:'main', status:'scheduled' },
+  { id:2, platform:'li', text:'How QR codes are transforming supply chain transparency in agri-food businesses. Read our latest post on farm-to-table traceability.', date:'2026-05-05', time:'10:30', tags:['traceability','supply chain'], calendar:'main', status:'scheduled' },
+  { id:3, platform:'fb', text:'Meet the farmers behind your food! Our geo-tagged field mapping feature lets consumers see exactly where their produce comes from. 🗺️', date:'2026-05-07', time:'14:00', tags:['farmers','transparency'], calendar:'Agri Campaign', status:'scheduled' },
+  { id:4, platform:'ig', text:'Audit-ready in minutes, not days. Discover how Trace AgTech dashboards eliminate compliance headaches.', date:'2026-05-12', time:'11:00', tags:['compliance','dashboard'], calendar:'Product', status:'draft' },
+  { id:5, platform:'tw', text:'New blog: QR codes on wine bottles — just fancy labels or a transparency revolution? Link in bio. 🍷', date:'2026-05-03', time:'08:00', tags:['wine','QR'], calendar:'main', status:'published' },
+  { id:6, platform:'li', text:'Case study: How a Kochi-based agri exporter reduced audit preparation time by 70% using Trace AgTech.', date:'2026-04-30', time:'09:00', tags:['case study'], calendar:'main', status:'published' },
+  { id:7, platform:'yt', text:'Behind the scenes — how our mobile field data collection app works in real Indian farm conditions. New video drop! 🎬', date:'2026-05-15', time:'16:00', tags:['video','fieldwork'], calendar:'Product', status:'scheduled' },
+  { id:8, platform:'ig', text:'Sugarcane season is here. See how our crop traceability module tracks every harvest from field to factory. #SugarIndustry', date:'2026-05-20', time:'07:30', tags:['sugarcane','harvest'], calendar:'Agri Campaign', status:'scheduled' },
+];
+
+let customCals = ['Agri Campaign', 'Product'];
+let selectedPlatforms = new Set(['ig','li','fb','tw','yt']);
+let filterPlatform = 'all';
+let currentMonth = new Date(2026, 4, 1);
+let nextId = 10;
+let currentView = 'calendar';
+
+function platformColor(pid) { return PLATFORMS.find(p=>p.id===pid) || PLATFORMS[0]; }
+
+function renderSidebar() {
+  const pl = document.getElementById('platform-list');
+  pl.innerHTML = PLATFORMS.map(p => `
+    <div class="platform-pill" onclick="togglePlatform('${p.id}')">
+      <div class="pleft">
+        <div class="pdot" style="background:${p.dot};"></div>
+        <span style="font-size:12px;color:var(--color-text-primary);">${p.name}</span>
+      </div>
+      <span class="pcount" style="${selectedPlatforms.has(p.id) ? '' : 'opacity:0.4;'}">${posts.filter(x=>x.platform===p.id).length}</span>
+    </div>
+  `).join('');
+
+  const cc = document.getElementById('custom-cals');
+  cc.innerHTML = customCals.map(c => `
+    <div class="nav-item"><span class="icon">🗓</span> ${c}</div>
+  `).join('');
+}
+
+function togglePlatform(pid) {
+  if (selectedPlatforms.has(pid)) selectedPlatforms.delete(pid);
+  else selectedPlatforms.add(pid);
+  renderSidebar(); renderView();
+}
+
+function setView(v) {
+  currentView = v;
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-title').textContent = {
+    calendar:'Content Calendar', analytics:'Analytics', queue:'Post Queue', drafts:'Drafts', assets:'Media Library'
+  }[v] || v;
+  renderView();
+}
+
+function renderView() {
+  const c = document.getElementById('main-content');
+  if (currentView === 'calendar') renderCalView(c);
+  else if (currentView === 'analytics') renderAnalytics(c);
+  else if (currentView === 'queue') renderQueueView(c);
+  else {
+    c.innerHTML = `<div style="flex:1;display:flex;align-items:center;justify-content:center;color:var(--color-text-secondary);font-size:13px;">This view is coming soon.</div>`;
+  }
+}
+
+function renderFilterBar() {
+  const fb = document.getElementById('filter-bar');
+  const filters = [['all','All'], ...PLATFORMS.map(p=>[p.id, p.name.split(' ')[0]])];
+  fb.innerHTML = filters.map(([id,label]) => `
+    <button class="filter-chip ${filterPlatform===id?'active':''}" onclick="setFilter('${id}')">${label}</button>
+  `).join('');
+}
+
+function setFilter(id) { filterPlatform = id; renderFilterBar(); renderView(); }
+
+function renderCalView(c) {
+  renderFilterBar();
+  const year = currentMonth.getFullYear(), month = currentMonth.getMonth();
+  const monthName = currentMonth.toLocaleString('default',{month:'long'}) + ' ' + year;
+  const firstDay = new Date(year,month,1).getDay();
+  const daysInMonth = new Date(year,month+1,0).getDate();
+  const daysInPrev = new Date(year,month,0).getDate();
+  const today = new Date();
+
+  const filteredPosts = posts.filter(p => {
+    if (!selectedPlatforms.has(p.platform)) return false;
+    if (filterPlatform !== 'all' && p.platform !== filterPlatform) return false;
+    return true;
+  });
+
+  const postsByDate = {};
+  filteredPosts.forEach(p => {
+    if (!postsByDate[p.date]) postsByDate[p.date] = [];
+    postsByDate[p.date].push(p);
+  });
+
+  let cells = '';
+  let dayCount = 0;
+
+  for (let i = firstDay - 1; i >= 0; i--) {
+    const d = daysInPrev - i;
+    cells += `<div class="cal-cell other-month"><div class="cal-date">${d}</div></div>`;
+    dayCount++;
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday = today.getDate()===d && today.getMonth()===month && today.getFullYear()===year;
+    const dayPosts = postsByDate[dateStr] || [];
+    const chips = dayPosts.slice(0,3).map(p => {
+      const pl = platformColor(p.platform);
+      return `<div class="post-chip" style="background:${pl.bg};color:${pl.text};" onclick="openPostDetail(${p.id})"><div class="chip-dot" style="background:${pl.dot};"></div>${p.text.substring(0,20)}…</div>`;
+    }).join('');
+    const more = dayPosts.length > 3 ? `<div class="empty-cal">+${dayPosts.length-3} more</div>` : '';
+    cells += `<div class="cal-cell ${isToday?'today':''}" onclick="quickAdd('${dateStr}')"><div class="cal-date">${d}</div>${chips}${more}</div>`;
+    dayCount++;
+  }
+
+  const remaining = 35 - dayCount;
+  for (let d = 1; d <= remaining; d++) {
+    cells += `<div class="cal-cell other-month"><div class="cal-date">${d}</div></div>`;
+  }
+
+  const scheduled = filteredPosts.filter(p=>p.status==='scheduled').length;
+  const published = filteredPosts.filter(p=>p.status==='published').length;
+  const drafts = filteredPosts.filter(p=>p.status==='draft').length;
+
+  c.innerHTML = `
+    <div class="calendar-area">
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-label">Scheduled</div><div class="stat-val">${scheduled}</div><div class="stat-sub stat-up">↑ ready to go</div></div>
+        <div class="stat-card"><div class="stat-label">Published</div><div class="stat-val">${published}</div><div class="stat-sub">this month</div></div>
+        <div class="stat-card"><div class="stat-label">Drafts</div><div class="stat-val">${drafts}</div><div class="stat-sub">in progress</div></div>
+        <div class="stat-card"><div class="stat-label">Platforms</div><div class="stat-val">${selectedPlatforms.size}</div><div class="stat-sub">connected</div></div>
+      </div>
+      <div class="cal-header">
+        <div class="cal-nav">
+          <button class="cal-nav-btn" onclick="changeMonth(-1)">‹</button>
+          <span class="cal-month">${monthName}</span>
+          <button class="cal-nav-btn" onclick="changeMonth(1)">›</button>
+        </div>
+        <div class="view-tabs">
+          <button class="view-tab active">Month</button>
+          <button class="view-tab" onclick="showToast('Week view coming soon')">Week</button>
+          <button class="view-tab" onclick="showToast('List view coming soon')">List</button>
+        </div>
+      </div>
+      <div class="calendar-grid">
+        <div class="cal-days-header">
+          ${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div class="cal-day-label">${d}</div>`).join('')}
+        </div>
+        <div class="cal-body">${cells}</div>
+      </div>
+    </div>
+    <div class="queue-panel">
+      <div class="queue-header">Upcoming Posts</div>
+      <div class="queue-list">
+        ${filteredPosts.sort((a,b)=>a.date.localeCompare(b.date)).map(p => {
+          const pl = platformColor(p.platform);
+          const d = new Date(p.date+'T'+p.time);
+          const label = d.toLocaleDateString('en-IN',{month:'short',day:'numeric'}) + ' · ' + p.time;
+          return `<div class="queue-item" onclick="openPostDetail(${p.id})">
+            <div class="qi-meta">
+              <span class="qi-platform" style="background:${pl.bg};color:${pl.text};">${pl.name}</span>
+              <span class="qi-time">${label}</span>
+            </div>
+            <div class="qi-text">${p.text}</div>
+            <div class="qi-status ${p.status}">${p.status}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderQueueView(c) {
+  const filteredPosts = posts.filter(p => {
+    if (!selectedPlatforms.has(p.platform)) return false;
+    if (filterPlatform !== 'all' && p.platform !== filterPlatform) return false;
+    return true;
+  }).sort((a,b)=>a.date.localeCompare(b.date));
+
+  c.innerHTML = `<div style="flex:1;">
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      ${filteredPosts.map(p => {
+        const pl = platformColor(p.platform);
+        return `<div style="background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:14px 16px;display:flex;align-items:flex-start;gap:14px;cursor:pointer;" onclick="openPostDetail(${p.id})">
+          <div style="width:38px;height:38px;border-radius:50%;background:${pl.bg};display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">${p.platform==='ig'?'📸':p.platform==='li'?'💼':p.platform==='fb'?'👥':p.platform==='tw'?'🐦':'▶️'}</div>
+          <div style="flex:1;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+              <span style="font-size:12px;font-weight:500;color:${pl.text};background:${pl.bg};padding:2px 8px;border-radius:10px;">${pl.name}</span>
+              <span style="font-size:11px;color:var(--color-text-secondary);">${p.date} at ${p.time}</span>
+              <span style="margin-left:auto;font-size:11px;color:${p.status==='published'?'var(--green-600)':p.status==='scheduled'?'var(--amber-600)':'var(--gray-600)'};">${p.status}</span>
+            </div>
+            <div style="font-size:13px;color:var(--color-text-primary);line-height:1.5;">${p.text}</div>
+            <div style="display:flex;gap:5px;margin-top:8px;">${p.tags.map(t=>`<span style="padding:2px 8px;border-radius:10px;font-size:10px;background:var(--green-50);color:var(--green-800);">#${t}</span>`).join('')}</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn" onclick="event.stopPropagation();editPost(${p.id})" style="font-size:11px;padding:5px 10px;">Edit</button>
+            <button class="btn" onclick="event.stopPropagation();deletePost(${p.id})" style="font-size:11px;padding:5px 10px;color:var(--color-text-secondary);">Delete</button>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
+function renderAnalytics(c) {
+  const byPlatform = {};
+  PLATFORMS.forEach(p => byPlatform[p.id] = posts.filter(x=>x.platform===p.id).length);
+  const maxVal = Math.max(...Object.values(byPlatform)) || 1;
+
+  c.innerHTML = `<div style="flex:1;display:flex;flex-direction:column;gap:16px;">
+    <div style="background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:20px;">
+      <div style="font-size:13px;font-weight:500;margin-bottom:16px;">Posts by Platform</div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        ${PLATFORMS.map(p => {
+          const pl = platformColor(p.id);
+          const val = byPlatform[p.id] || 0;
+          const pct = Math.round((val/maxVal)*100);
+          return `<div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:90px;font-size:12px;color:var(--color-text-secondary);">${p.name}</div>
+            <div style="flex:1;height:10px;background:var(--color-background-secondary);border-radius:5px;overflow:hidden;">
+              <div style="height:100%;width:${pct}%;background:${p.dot};border-radius:5px;"></div>
+            </div>
+            <div style="width:20px;text-align:right;font-size:12px;font-weight:500;">${val}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-label">Total Posts</div><div class="stat-val">${posts.length}</div><div class="stat-sub">all time</div></div>
+      <div class="stat-card"><div class="stat-label">Scheduled</div><div class="stat-val">${posts.filter(p=>p.status==='scheduled').length}</div><div class="stat-sub stat-up">upcoming</div></div>
+      <div class="stat-card"><div class="stat-label">Calendars</div><div class="stat-val">${customCals.length + 1}</div><div class="stat-sub">active</div></div>
+    </div>
+    <div style="background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:20px;">
+      <div style="font-size:13px;font-weight:500;margin-bottom:14px;">Posts by Status</div>
+      <div style="display:flex;gap:20px;">
+        ${['scheduled','published','draft'].map(s => {
+          const cnt = posts.filter(p=>p.status===s).length;
+          const colors = {scheduled:['var(--amber-50)','var(--amber-800)'],published:['var(--green-50)','var(--green-800)'],draft:['var(--gray-50)','var(--gray-800)']};
+          return `<div style="background:${colors[s][0]};color:${colors[s][1]};padding:14px 20px;border-radius:var(--border-radius-md);text-align:center;">
+            <div style="font-size:24px;font-weight:500;">${cnt}</div>
+            <div style="font-size:11px;margin-top:4px;text-transform:capitalize;">${s}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function changeMonth(dir) {
+  currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + dir, 1);
+  renderView();
+}
+
+function openComposer() {
+  const today = new Date().toISOString().split('T')[0];
+  showModal(`
+    <div class="modal-title">Create New Post</div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div>
+        <div class="field-label" style="margin-bottom:6px;">Platforms</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;" id="modal-plats">
+          ${PLATFORMS.map(p=>`<button class="plat-btn ${p.id} sel" id="mb-${p.id}" onclick="toggleModalPlat('${p.id}')">${p.name}</button>`).join('')}
+        </div>
+      </div>
+      <div>
+        <textarea class="post-body" id="modal-text" placeholder="What do you want to share? Use #hashtags and @mentions..." oninput="updateCharCount(this)"></textarea>
+        <div class="char-count"><span id="char-num">0</span> / 280</div>
+      </div>
+      <div class="field-row">
+        <div class="field-group"><div class="field-label">Date</div><input type="date" id="modal-date" value="${today}"></div>
+        <div class="field-group"><div class="field-label">Time</div><input type="time" id="modal-time" value="09:00"></div>
+      </div>
+      <div>
+        <div class="field-label" style="margin-bottom:6px;">Calendar</div>
+        <select class="sel" id="modal-cal">
+          <option value="main">Main</option>
+          ${customCals.map(c=>`<option value="${c}">${c}</option>`).join('')}
+        </select>
+      </div>
+      <div>
+        <div class="field-label" style="margin-bottom:6px;">Status</div>
+        <select class="sel" id="modal-status">
+          <option value="scheduled">Scheduled</option>
+          <option value="draft">Save as Draft</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn primary" onclick="schedulePost()">Schedule Post</button>
+    </div>
+  `);
+  window._modalSelPlatforms = new Set(PLATFORMS.map(p=>p.id));
+}
+
+function toggleModalPlat(pid) {
+  if (!window._modalSelPlatforms) window._modalSelPlatforms = new Set(PLATFORMS.map(p=>p.id));
+  const btn = document.getElementById('mb-'+pid);
+  if (window._modalSelPlatforms.has(pid)) {
+    window._modalSelPlatforms.delete(pid);
+    btn.classList.remove('sel');
+  } else {
+    window._modalSelPlatforms.add(pid);
+    btn.classList.add('sel');
+  }
+}
+
+function updateCharCount(el) {
+  const n = document.getElementById('char-num');
+  if (n) n.textContent = el.value.length;
+}
+
+function schedulePost() {
+  const text = document.getElementById('modal-text').value.trim();
+  const date = document.getElementById('modal-date').value;
+  const time = document.getElementById('modal-time').value;
+  const cal = document.getElementById('modal-cal').value;
+  const status = document.getElementById('modal-status').value;
+  if (!text) { showToast('Please add some content'); return; }
+  if (!window._modalSelPlatforms || !window._modalSelPlatforms.size) { showToast('Select at least one platform'); return; }
+  window._modalSelPlatforms.forEach(pid => {
+    posts.push({ id: nextId++, platform: pid, text, date, time, tags: [], calendar: cal, status });
+  });
+  closeModal();
+  renderSidebar();
+  renderView();
+  showToast(`Post scheduled for ${date} at ${time}`);
+}
+
+function quickAdd(dateStr) {
+  const t = document.getElementById('modal-text');
+  if (t) return;
+  showModal(`
+    <div class="modal-title">Quick Schedule — ${dateStr}</div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div class="field-group"><div class="field-label">Platform</div>
+        <select class="sel" id="qa-plat">${PLATFORMS.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')}</select>
+      </div>
+      <textarea class="post-body" id="qa-text" placeholder="What's the post about?"></textarea>
+      <div class="field-row">
+        <div class="field-group"><div class="field-label">Time</div><input type="time" id="qa-time" value="09:00"></div>
+        <div class="field-group"><div class="field-label">Status</div>
+          <select class="sel" id="qa-status"><option value="scheduled">Scheduled</option><option value="draft">Draft</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn primary" onclick="quickSave('${dateStr}')">Add Post</button>
+    </div>
+  `);
+}
+
+function quickSave(dateStr) {
+  const text = document.getElementById('qa-text').value.trim();
+  const plat = document.getElementById('qa-plat').value;
+  const time = document.getElementById('qa-time').value;
+  const status = document.getElementById('qa-status').value;
+  if (!text) { showToast('Please enter post content'); return; }
+  posts.push({ id: nextId++, platform: plat, text, date: dateStr, time, tags: [], calendar: 'main', status });
+  closeModal(); renderSidebar(); renderView();
+  showToast('Post added to calendar');
+}
+
+function openPostDetail(id) {
+  const p = posts.find(x=>x.id===id);
+  if (!p) return;
+  const pl = platformColor(p.platform);
+  showModal(`
+    <div class="modal-title">Post Detail</div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-size:12px;font-weight:500;background:${pl.bg};color:${pl.text};padding:3px 10px;border-radius:10px;">${pl.name}</span>
+        <span style="font-size:11px;color:var(--color-text-secondary);">${p.date} at ${p.time}</span>
+        <span style="margin-left:auto;font-size:11px;background:${p.status==='published'?'var(--green-50)':p.status==='scheduled'?'var(--amber-50)':'var(--gray-50)'};color:${p.status==='published'?'var(--green-800)':p.status==='scheduled'?'var(--amber-800)':'var(--gray-800)'};padding:2px 8px;border-radius:10px;">${p.status}</span>
+      </div>
+      <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px;font-size:13px;line-height:1.6;color:var(--color-text-primary);">${p.text}</div>
+      <div style="display:flex;gap:5px;">${p.tags.map(t=>`<span style="padding:2px 8px;border-radius:10px;font-size:11px;background:var(--green-50);color:var(--green-800);">#${t}</span>`).join('')}</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="deletePost(${id});closeModal()">Delete</button>
+      <button class="btn" onclick="closeModal()">Close</button>
+      ${p.status==='draft' ? `<button class="btn primary" onclick="publishPost(${id})">Publish Now</button>` : ''}
+    </div>
+  `);
+}
+
+function editPost(id) {
+  const p = posts.find(x=>x.id===id);
+  if (!p) return;
+  showModal(`
+    <div class="modal-title">Edit Post</div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <textarea class="post-body" id="edit-text">${p.text}</textarea>
+      <div class="field-row">
+        <div class="field-group"><div class="field-label">Date</div><input type="date" id="edit-date" value="${p.date}"></div>
+        <div class="field-group"><div class="field-label">Time</div><input type="time" id="edit-time" value="${p.time}"></div>
+      </div>
+      <div class="field-group"><div class="field-label">Status</div>
+        <select class="sel" id="edit-status">
+          <option value="scheduled" ${p.status==='scheduled'?'selected':''}>Scheduled</option>
+          <option value="draft" ${p.status==='draft'?'selected':''}>Draft</option>
+          <option value="published" ${p.status==='published'?'selected':''}>Published</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn primary" onclick="saveEdit(${id})">Save Changes</button>
+    </div>
+  `);
+}
+
+function saveEdit(id) {
+  const p = posts.find(x=>x.id===id);
+  if (!p) return;
+  p.text = document.getElementById('edit-text').value;
+  p.date = document.getElementById('edit-date').value;
+  p.time = document.getElementById('edit-time').value;
+  p.status = document.getElementById('edit-status').value;
+  closeModal(); renderSidebar(); renderView();
+  showToast('Post updated');
+}
+
+function deletePost(id) {
+  posts = posts.filter(x=>x.id!==id);
+  closeModal(); renderSidebar(); renderView();
+  showToast('Post deleted');
+}
+
+function publishPost(id) {
+  const p = posts.find(x=>x.id===id);
+  if (p) p.status = 'published';
+  closeModal(); renderSidebar(); renderView();
+  showToast('Post published');
+}
+
+function addCalendar() {
+  const name = prompt('Calendar name:');
+  if (name && name.trim()) {
+    customCals.push(name.trim());
+    renderSidebar();
+    showToast(`Calendar "${name.trim()}" created`);
+  }
+}
+
+function showSettings() {
+  showModal(`
+    <div class="modal-title">Settings</div>
+    <div class="modal-body">
+      <p style="margin-bottom:10px;">Connect your social media accounts to start scheduling posts.</p>
+      ${PLATFORMS.map(p=>`
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:0.5px solid var(--color-border-tertiary);">
+          <span style="font-size:13px;">${p.name}</span>
+          <button class="btn" onclick="showToast('OAuth connection flow would open here')" style="font-size:11px;padding:5px 12px;">Connect</button>
+        </div>`).join('')}
+    </div>
+    <div class="modal-actions"><button class="btn primary" onclick="closeModal()">Done</button></div>
+  `);
+}
+
+function showModal(html) {
+  const mc = document.getElementById('modal-container');
+  mc.innerHTML = `<div class="modal-bg" onclick="closeModalBg(event)"><div class="modal">${html}</div></div>`;
+}
+function closeModal() { document.getElementById('modal-container').innerHTML = ''; }
+function closeModalBg(e) { if (e.target.classList.contains('modal-bg')) closeModal(); }
+
+function showToast(msg) {
+  const tc = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = 'toast'; t.textContent = msg;
+  tc.appendChild(t);
+  setTimeout(()=>{ t.remove(); }, 2800);
+}
+
+renderSidebar();
+renderFilterBar();
+renderView();
+</script>
